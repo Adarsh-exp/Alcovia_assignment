@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alcovia — Assistant &amp; Portal</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --surface-2: #f0f4ff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --err: #dc2626;
+      --err-bg: #fef2f2;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow);
+    }
+
+    .identity-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    select, input[type="text"], input[type="date"], input[type="datetime-local"], textarea {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      font-family: var(--sans);
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: var(--sans);
+      transition: all 0.15s;
+    }
+    button:hover { border-color: #cbd5e1; background: #f8fafc; }
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    button.primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+    button.danger {
+      color: var(--err);
+      border-color: #fecaca;
+      background: #fff;
+    }
+    button.danger:hover { background: var(--err-bg); }
+    button.chip {
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    button.chip.active, button.chip:hover {
+      color: var(--primary);
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      flex: 1;
+    }
+
+    /* Student bar + nav tabs */
+    .portal-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .student-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .tab-btn:hover { background: #e2e8f066; color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Cards & Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 10px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.err { background: var(--err-bg); color: var(--err); }
+    .badge.info { background: var(--primary-soft); color: var(--primary); }
+    .badge.neutral { background: #f1f5f9; color: #475569; }
+
+    .alert {
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+    .alert.warn { background: var(--warn-bg); border: 1px solid #fde68a; color: #92400e; }
+    .alert.err { background: var(--err-bg); border: 1px solid #fecaca; color: #991b1b; }
+    .alert.ok { background: var(--ok-bg); border: 1px solid #a7f3d0; color: #065f46; }
+
+    .progress-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f46e5, #10b981);
+      transition: width 0.3s ease;
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .item-row {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: #fcfdff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+      min-width: 220px;
+    }
+    .item-title { font-weight: 600; font-size: 14px; }
+    .item-sub { font-size: 12.5px; color: var(--muted); line-height: 1.4; }
+
+    .milestone {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      font-size: 13px;
+    }
+
+    /* Reschedule Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.2);
+    }
+    .modal h3 { margin: 0 0 6px; font-size: 17px; }
+
+    /* Developer Tool Console */
+    .dev-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 820px) {
+      .dev-layout { grid-template-columns: 1fr; }
+    }
+    .tool-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+    .tool-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    pre {
+      margin: 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-height: 360px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .field label { font-size: 12px; font-weight: 600; }
+    .hint { font-size: 11px; color: var(--muted); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <h1>Alcovia Assistant</h1>
+        <div class="sub">Simulated now: <code>2026-12-21 10:00 IST</code></div>
+      </div>
+    </div>
+
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modeAppBtn" onclick="setMode('app')">Portal View</button>
+      <button class="mode-btn" id="modeDevBtn" onclick="setMode('dev')">Tool Console</button>
+    </div>
+
+    <div class="identity-bar">
+      <select id="roleSelect" onchange="onRoleChange()">
+        <option value="parent">Parent</option>
+        <option value="teen">Teen</option>
+        <option value="coach">Coach</option>
+      </select>
+      <input id="callerInput" type="text" value="P001" style="width:82px;" onchange="onIdentityChange()" />
+      <button class="chip" onclick="quickSignIn('parent','P001')">P001</button>
+      <button class="chip" onclick="quickSignIn('parent','P004')">P004 (2 kids)</button>
+      <button class="chip" onclick="quickSignIn('teen','ST001')">ST001</button>
+      <button class="chip" onclick="quickSignIn('coach','C01')">C01</button>
+      <button class="danger" onclick="resetDataset()">Reset Data</button>
+      <span id="toastMsg" style="font-size:12px; color:var(--ok); font-weight:600;"></span>
+    </div>
+  </header>
+
+  <!-- ==================== PORTAL VIEW ==================== -->
+  <div id="appView" class="container">
+    <div id="callerError"></div>
+
+    <div class="portal-top">
+      <div class="student-pills" id="studentPills"></div>
+      <div id="activeStudentMeta" style="font-size:13px; color:var(--muted);"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="overview" onclick="setTab('overview')">Overview</button>
+      <button class="tab-btn" data-tab="roadmap" onclick="setTab('roadmap')">Roadmap</button>
+      <button class="tab-btn" data-tab="sessions" onclick="setTab('sessions')">Sessions</button>
+      <button class="tab-btn" data-tab="progress" onclick="setTab('progress')">Progress</button>
+      <button class="tab-btn" data-tab="help" onclick="setTab('help')">FAQs &amp; Actions</button>
+    </div>
+
+    <div id="tab-overview"></div>
+    <div id="tab-roadmap" class="hidden"></div>
+    <div id="tab-sessions" class="hidden"></div>
+    <div id="tab-progress" class="hidden"></div>
+    <div id="tab-help" class="hidden"></div>
+  </div>
+
+  <!-- ==================== TOOL CONSOLE VIEW ==================== -->
+  <div id="devView" class="container hidden">
+    <div class="dev-layout">
+      <div>
+        <div class="card-title">8 Exposed Tools</div>
+        <div id="devToolList"></div>
+      </div>
+      <div class="list-stack">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <h2 id="devToolName" style="margin:0; font-family:var(--mono); font-size:18px;"></h2>
+            <span id="devToolBadge" class="badge info">read</span>
+          </div>
+          <p id="devToolDesc" style="margin:0 0 14px; font-size:13px; color:var(--muted); line-height:1.45;"></p>
+          <div id="devArgsForm"></div>
+          <div style="display:flex; justify-content:space-between; margin-top:12px;">
+            <button onclick="devClearArgs()">Clear Args</button>
+            <button class="primary" onclick="devRunTool()">POST /tools/<span id="devRunLabel"></span></button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Request JSON</div>
+            <pre id="devReqPre">{}</pre>
+          </div>
+          <div class="card">
+            <div class="card-title">Response <span id="devRespMeta" style="font-weight:500; text-transform:none;"></span></div>
+            <pre id="devRespPre">{}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RESCHEDULE MODAL ==================== -->
+  <div class="modal-backdrop" id="reschedModal">
+    <div class="modal">
+      <h3>Reschedule Session <span id="reschedSid" style="font-family:var(--mono);"></span></h3>
+      <p id="reschedInfo" style="margin:0 0 14px; font-size:13px; color:var(--muted);"></p>
+      <div class="field">
+        <label>New Date &amp; Time (IST)</label>
+        <input type="datetime-local" id="reschedInput" value="2026-12-28T17:30" />
+        <div class="hint">Rules: ≥12h notice, not in winter break (30 Dec–3 Jan), max 3/month, no overlap.</div>
+      </div>
+      <div id="reschedResult"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button onclick="closeReschedule()">Close</button>
+        <button class="primary" onclick="submitReschedule()">Confirm Reschedule</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      mode: "app",
+      tab: "overview",
+      role: "parent",
+      callerId: "P001",
+      students: [],
+      studentId: null,
+      tools: [],
+      devTool: null,
+      devArgs: {},
+      reschedSessionId: null,
+    };
+
+    async function callTool(toolName, args = {}) {
+      const res = await fetch(`/tools/${toolName}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ caller_id: state.callerId, role: state.role, args }),
+      });
+      const json = await res.json();
+      return { status: res.status, ...json };
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      setTimeout(() => { el.textContent = ""; }, 2200);
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      document.getElementById("appView").classList.toggle("hidden", mode !== "app");
+      document.getElementById("devView").classList.toggle("hidden", mode !== "dev");
+      document.getElementById("modeAppBtn").classList.toggle("active", mode === "app");
+      document.getElementById("modeDevBtn").classList.toggle("active", mode === "dev");
+      if (mode === "dev") devUpdateReq();
+    }
+
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      ["overview", "roadmap", "sessions", "progress", "help"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      renderActiveTab();
+    }
+
+    function quickSignIn(role, id) {
+      document.getElementById("roleSelect").value = role;
+      document.getElementById("callerInput").value = id;
+      onIdentityChange();
+    }
+
+    function onRoleChange() {
+      const role = document.getElementById("roleSelect").value;
+      const defaults = { parent: "P001", teen: "ST001", coach: "C01" };
+      const cur = document.getElementById("callerInput").value.trim();
+      const matchesRole =
+        (role === "parent" && /^P\d+$/i.test(cur)) ||
+        (role === "teen" && /^ST\d+$/i.test(cur)) ||
+        (role === "coach" && /^C\d+$/i.test(cur));
+      if (!matchesRole) {
+        document.getElementById("callerInput").value = defaults[role];
+      }
+      onIdentityChange();
+    }
+
+    async function onIdentityChange() {
+      state.role = document.getElementById("roleSelect").value;
+      state.callerId = document.getElementById("callerInput").value.trim();
+      if (state.mode === "dev") devUpdateReq();
+      await loadCallerStudents();
+    }
+
+    async function loadCallerStudents() {
+      const errBox = document.getElementById("callerError");
+      errBox.innerHTML = "";
+      const res = await callTool("list_students", {});
+      if (!res.ok) {
+        state.students = [];
+        state.studentId = null;
+        document.getElementById("studentPills").innerHTML = "";
+        document.getElementById("activeStudentMeta").textContent = "";
+        errBox.innerHTML = `<div class="alert err"><strong>${res.error.code}:</strong> ${esc(res.error.message)}</div>`;
+        clearTabs();
+        return;
+      }
+
+      state.students = res.data.students || [];
+      if (!state.students.some(s => s.student_id === state.studentId)) {
+        state.studentId = state.students[0]?.student_id || null;
+      }
+      renderStudentPills();
+      renderActiveTab();
+    }
+
+    function renderStudentPills() {
+      const wrap = document.getElementById("studentPills");
+      wrap.innerHTML = "";
+      for (const s of state.students) {
+        const btn = document.createElement("button");
+        btn.className = "chip" + (s.student_id === state.studentId ? " active" : "");
+        btn.textContent = `${s.name} (${s.student_id})`;
+        btn.onclick = () => {
+          state.studentId = s.student_id;
+          renderStudentPills();
+          renderActiveTab();
+        };
+        wrap.appendChild(btn);
+      }
+      const cur = state.students.find(s => s.student_id === state.studentId);
+      document.getElementById("activeStudentMeta").innerHTML = cur
+        ? `Grade ${cur.grade} · Coach <code>${cur.coach_id}</code> · <span class="badge ${cur.status === "active" ? "ok" : "warn"}">${cur.status}</span>`
+        : "";
+    }
+
+    function clearTabs() {
+      ["overview", "roadmap", "sessions", "progress", "help"].forEach(t => {
+        document.getElementById(`tab-${t}`).innerHTML = "";
+      });
+    }
+
+    async function renderActiveTab() {
+      if (!state.studentId && state.tab !== "help") return;
+      if (state.tab === "overview") await renderOverview();
+      else if (state.tab === "roadmap") await renderRoadmap();
+      else if (state.tab === "sessions") await renderSessions("all");
+      else if (state.tab === "progress") await renderProgress();
+      else if (state.tab === "help") renderHelp();
+    }
+
+    async function renderOverview() {
+      const el = document.getElementById("tab-overview");
+      el.innerHTML = '<div class="card">Loading overview...</div>';
+      const [rm, sess, prog] = await Promise.all([
+        callTool("get_roadmap", { student_id: state.studentId }),
+        callTool("list_sessions", { student_id: state.studentId, status: "upcoming" }),
+        callTool("get_progress", { student_id: state.studentId }),
+      ]);
+
+      const nextSess = sess.ok && sess.data.sessions.length ? sess.data.sessions[0] : null;
+      let totalM = 0, doneM = 0;
+      if (rm.ok) {
+        for (const g of rm.data.goals) {
+          for (const m of g.milestones) {
+            totalM++;
+            if (m.status === "done") doneM++;
+          }
+        }
+      }
+      const pct = totalM ? Math.round((doneM / totalM) * 100) : 0;
+      const latestProg = prog.ok && prog.data.entries.length ? prog.data.entries[prog.data.entries.length - 1] : null;
+
+      let warningsHtml = "";
+      if (rm.ok && rm.data.warnings?.length) {
+        warningsHtml = rm.data.warnings.map(w => `<div class="alert warn"><strong>Data Conflict:</strong> ${esc(w)}</div>`).join("");
+      }
+
+      el.innerHTML = `
+        ${warningsHtml}
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-title">Next Upcoming Session</div>
+            ${nextSess ? `
+              <div style="font-size:15px; font-weight:700;">${esc(nextSess.mentor_name)}</div>
+              <div style="font-size:13px; color:var(--muted); margin:4px 0 10px;">${formatIst(nextSess.start)} · ${nextSess.duration_min} min</div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <span class="badge info">${nextSess.session_id}</span>
+                <button onclick="openReschedule('${nextSess.session_id}', '${esc(nextSess.mentor_name)}', '${nextSess.start}')">Reschedule</button>
+              </div>
+            ` : `<div style="font-size:13px; color:var(--muted);">No upcoming scheduled sessions.</div>`}
+          </div>
+
+          <div class="card">
+            <div class="card-title">Roadmap Progress</div>
+            ${rm.ok ? `
+              <div style="font-size:22px; font-weight:700;">${doneM} / ${totalM} <span style="font-size:13px; font-weight:500; color:var(--muted);">milestones done (${pct}%)</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div style="font-size:12px; color:var(--muted);">Updated ${rm.data.updated_at}</div>
+            ` : `<div style="font-size:13px; color:var(--muted);">${esc(rm.error?.message || "No roadmap yet.")}</div>`}
+          </div>
+
+          <div class="card">
+            <div class="card-title">Latest Coach Progress</div>
+            ${latestProg ? `
+              <div style="font-size:12px; font-weight:700; color:var(--primary); margin-bottom:4px;">${latestProg.date}</div>
+              <div style="font-size:13px; line-height:1.45;">${esc(latestProg.text)}</div>
+            ` : `<div style="font-size:13px; color:var(--muted);">${esc(prog.data?.note || "No progress logged yet.")}</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    async function renderRoadmap() {
+      const el = document.getElementById("tab-roadmap");
+      el.innerHTML = '<div class="card">Loading roadmap...</div>';
+      const rm = await callTool("get_roadmap", { student_id: state.studentId });
+      if (!rm.ok) {
+        el.innerHTML = `<div class="alert warn">${esc(rm.error.message)}</div>`;
+        return;
+      }
+
+      const warnHtml = (rm.data.warnings || []).map(w => `<div class="alert warn"><strong>Conflict Warning:</strong> ${esc(w)}</div>`).join("");
+      const goalsHtml = rm.data.goals.map(g => `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <div style="font-weight:700; font-size:15px;">${esc(g.title)}</div>
+            <span class="badge neutral">${g.goal_id}</span>
+          </div>
+          <div class="list-stack">
+            ${g.milestones.map(m => {
+              const cls = m.status === "done" ? "ok" : (m.status === "in_progress" ? "info" : "neutral");
+              return `
+                <div class="milestone">
+                  <span>${esc(m.title)}</span>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="font-size:11.5px; color:var(--muted);">Due ${m.due_date}</span>
+                    <span class="badge ${cls}">${m.status.replace("_", " ")}</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      el.innerHTML = `${warnHtml}<div class="grid-2">${goalsHtml}</div>`;
+    }
+
+    async function renderSessions(filter = "all") {
+      const el = document.getElementById("tab-sessions");
+      const args = { student_id: state.studentId };
+      if (filter !== "all") args.status = filter;
+      const res = await callTool("list_sessions", args);
+
+      const filterBar = `
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+          <button class="chip ${filter === "all" ? "active" : ""}" onclick="renderSessions('all')">All</button>
+          <button class="chip ${filter === "upcoming" ? "active" : ""}" onclick="renderSessions('upcoming')">Upcoming</button>
+          <button class="chip ${filter === "past" ? "active" : ""}" onclick="renderSessions('past')">Past</button>
+        </div>
+      `;
+
+      if (!res.ok) {
+        el.innerHTML = filterBar + `<div class="alert err">${esc(res.error.message)}</div>`;
+        return;
+      }
+
+      const rows = res.data.sessions.map(s => {
+        const badgeCls = s.status === "completed" ? "ok" : (s.status === "cancelled" ? "err" : "info");
+        const isUpcomingScheduled = s.status === "scheduled" && !s.status_note;
+        return `
+          <div class="item-row">
+            <div class="item-main">
+              <div class="item-title">
+                <code>${s.session_id}</code> · ${esc(s.mentor_name)}
+                <span class="badge ${badgeCls}" style="margin-left:6px;">${s.status}</span>
+              </div>
+              <div class="item-sub">${formatIst(s.start)} · ${s.duration_min} min</div>
+              ${s.summary ? `<div class="item-sub">Summary: ${esc(s.summary)}</div>` : ""}
+              ${s.status_note ? `<div class="item-sub" style="color:var(--warn);"><strong>Note:</strong> ${esc(s.status_note)}</div>` : ""}
+            </div>
+            ${isUpcomingScheduled ? `<button onclick="openReschedule('${s.session_id}', '${esc(s.mentor_name)}', '${s.start}')">Reschedule</button>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      el.innerHTML = filterBar + `<div class="card"><div class="list-stack">${rows || '<div style="color:var(--muted); font-size:13px;">No sessions found.</div>'}</div></div>`;
+    }
+
+    async function renderProgress(fromDate = "", toDate = "") {
+      const el = document.getElementById("tab-progress");
+      const args = { student_id: state.studentId };
+      if (fromDate) args.from = fromDate;
+      if (toDate) args.to = toDate;
+      const res = await callTool("get_progress", args);
+
+      const controls = `
+        <div class="card" style="margin-bottom:14px; display:flex; flex-wrap:wrap; align-items:end; gap:10px;">
+          <div class="field" style="margin:0;">
+            <label>From</label>
+            <input type="date" id="progFrom" value="${fromDate}" />
+          </div>
+          <div class="field" style="margin:0;">
+            <label>To</label>
+            <input type="date" id="progTo" value="${toDate}" />
+          </div>
+          <button class="primary" onclick="renderProgress(document.getElementById('progFrom').value, document.getElementById('progTo').value)">Filter</button>
+          <button onclick="renderProgress('', '')">Clear</button>
+        </div>
+      `;
+
+      if (!res.ok) {
+        el.innerHTML = controls + `<div class="alert err">${esc(res.error.message)}</div>`;
+        return;
+      }
+
+      const entries = res.data.entries.map(e => `
+        <div class="item-row">
+          <div class="item-main">
+            <div class="item-title">${e.date} <span class="badge neutral" style="margin-left:6px;">${e.log_id}</span></div>
+            <div class="item-sub" style="color:var(--text);">${esc(e.text)}</div>
+          </div>
+        </div>
+      `).join("");
+
+      el.innerHTML = controls + `<div class="card"><div class="list-stack">${entries || `<div style="color:var(--muted); font-size:13px;">${esc(res.data.note || "No entries in this date range.")}</div>`}</div></div>`;
+    }
+
+    function renderHelp() {
+      const el = document.getElementById("tab-help");
+      el.innerHTML = `
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Search Programme FAQs</div>
+            <div style="display:flex; gap:8px; margin-bottom:10px;">
+              <input type="text" id="faqQuery" placeholder="e.g. reschedule, refund, winter break, retention discount" style="flex:1;" onkeydown="if(event.key==='Enter') runFaqSearch()" />
+              <button class="primary" onclick="runFaqSearch()">Search</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+              <button class="chip" onclick="document.getElementById('faqQuery').value='reschedule session'; runFaqSearch()">reschedule</button>
+              <button class="chip" onclick="document.getElementById('faqQuery').value='refund policy'; runFaqSearch()">refund</button>
+              <button class="chip" onclick="document.getElementById('faqQuery').value='retention discount'; runFaqSearch()">retention (coach-only)</button>
+            </div>
+            <div id="faqResults" class="list-stack"></div>
+          </div>
+
+          <div class="list-stack">
+            <div class="card">
+              <div class="card-title">Escalate to Coach (${state.studentId || "select student"})</div>
+              <div class="field">
+                <label>Reason</label>
+                <input type="text" id="escReason" placeholder="e.g. mentor_change, schedule_conflict" />
+              </div>
+              <div class="field">
+                <label>Summary for Coach</label>
+                <textarea id="escSummary" rows="3" placeholder="Explain what the coach needs to handle..."></textarea>
+              </div>
+              <button class="primary" onclick="submitEscalation()">Create Coach Task</button>
+              <div id="escResult" style="margin-top:10px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Log Feedback (${state.studentId || "select student"})</div>
+              <div class="field">
+                <label>Feedback Text</label>
+                <textarea id="fbText" rows="2" placeholder="Share feedback about a session, workshop, or programme..."></textarea>
+              </div>
+              <button class="primary" onclick="submitFeedback()">Submit Feedback</button>
+              <div id="fbResult" style="margin-top:10px;"></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function runFaqSearch() {
+      const q = document.getElementById("faqQuery").value.trim();
+      const out = document.getElementById("faqResults");
+      const res = await callTool("search_faqs", { query: q });
+      if (!res.ok) {
+        out.innerHTML = `<div class="alert err">${esc(res.error.message)}</div>`;
+        return;
+      }
+      if (!res.data.results.length) {
+        out.innerHTML = `<div class="alert warn">${esc(res.data.note || "No matching FAQs.")}</div>`;
+        return;
+      }
+      out.innerHTML = res.data.results.map(r => `
+        <div class="item-row">
+          <div class="item-main">
+            <div class="item-title">${esc(r.question)} <span class="badge info" style="margin-left:6px;">${r.faq_id}</span></div>
+            <div class="item-sub" style="color:var(--text);">${esc(r.answer)}</div>
+            <div class="item-sub">Updated ${r.updated_at}</div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function submitEscalation() {
+      const out = document.getElementById("escResult");
+      const res = await callTool("escalate_to_coach", {
+        student_id: state.studentId,
+        reason: document.getElementById("escReason").value,
+        summary: document.getElementById("escSummary").value,
+      });
+      out.innerHTML = res.ok
+        ? `<div class="alert ok">Task <code>${res.data.task.task_id}</code> created for coach <code>${res.data.task.coach_id}</code>${res.data.already_exists ? " (already existed)" : ""}.</div>`
+        : `<div class="alert err"><strong>${res.error.code}:</strong> ${esc(res.error.message)}</div>`;
+    }
+
+    async function submitFeedback() {
+      const out = document.getElementById("fbResult");
+      const res = await callTool("log_feedback", {
+        student_id: state.studentId,
+        text: document.getElementById("fbText").value,
+      });
+      out.innerHTML = res.ok
+        ? `<div class="alert ok">Recorded feedback <code>${res.data.feedback.feedback_id}</code>${res.data.already_exists ? " (already existed)" : ""}.</div>`
+        : `<div class="alert err"><strong>${res.error.code}:</strong> ${esc(res.error.message)}</div>`;
+    }
+
+    // Reschedule modal
+    function openReschedule(sessionId, mentor, currentStart) {
+      state.reschedSessionId = sessionId;
+      document.getElementById("reschedSid").textContent = sessionId;
+      document.getElementById("reschedInfo").textContent = `${mentor} · Current: ${formatIst(currentStart)}`;
+      document.getElementById("reschedResult").innerHTML = "";
+      document.getElementById("reschedModal").classList.add("open");
+    }
+
+    function closeReschedule() {
+      document.getElementById("reschedModal").classList.remove("open");
+    }
+
+    async function submitReschedule() {
+      const val = document.getElementById("reschedInput").value;
+      const iso = val ? `${val}:00+05:30` : "";
+      const out = document.getElementById("reschedResult");
+      const res = await callTool("reschedule_session", {
+        session_id: state.reschedSessionId,
+        new_datetime: iso,
+      });
+      if (res.ok) {
+        out.innerHTML = `<div class="alert ok">Rescheduled to ${formatIst(res.data.session.start)}.</div>`;
+        renderActiveTab();
+      } else {
+        out.innerHTML = `<div class="alert err"><strong>${res.error.code}:</strong> ${esc(res.error.message)}</div>`;
+      }
+    }
+
+    // Developer Tool Console
+    async function loadDevTools() {
+      const res = await fetch("/tools");
+      const json = await res.json();
+      state.tools = json.tools || [];
+      if (state.tools.length) devSelectTool(state.tools[0].name);
+    }
+
+    function devSelectTool(name) {
+      state.devTool = state.tools.find(t => t.name === name);
+      state.devArgs = {};
+      const list = document.getElementById("devToolList");
+      list.innerHTML = "";
+      for (const t of state.tools) {
+        const b = document.createElement("button");
+        b.className = "tool-btn" + (t.name === name ? " active" : "");
+        b.innerHTML = `<span style="font-family:var(--mono); font-size:12.5px;">${t.name}</span>`;
+        b.onclick = () => devSelectTool(t.name);
+        list.appendChild(b);
+      }
+
+      const isAction = state.devTool.description.startsWith("ACTION:");
+      document.getElementById("devToolName").textContent = state.devTool.name;
+      document.getElementById("devRunLabel").textContent = state.devTool.name;
+      const badge = document.getElementById("devToolBadge");
+      badge.textContent = isAction ? "action" : "read";
+      badge.className = "badge " + (isAction ? "warn" : "info");
+      document.getElementById("devToolDesc").textContent = state.devTool.description;
+
+      const form = document.getElementById("devArgsForm");
+      form.innerHTML = "";
+      const props = state.devTool.input_schema?.properties || {};
+      const req = new Set(state.devTool.input_schema?.required || []);
+      for (const [k, spec] of Object.entries(props)) {
+        const div = document.createElement("div");
+        div.className = "field";
+        div.innerHTML = `<label><code>${k}</code> ${req.has(k) ? '<span style="color:var(--warn);">*required</span>' : ''}</label>`;
+        let inp;
+        if (spec.enum) {
+          inp = document.createElement("select");
+          inp.innerHTML = `<option value="">(omit)</option>` + spec.enum.map(v => `<option value="${v}">${v}</option>`).join("");
+          inp.onchange = () => { if (inp.value) state.devArgs[k] = inp.value; else delete state.devArgs[k]; devUpdateReq(); };
+        } else {
+          inp = document.createElement("input");
+          inp.type = "text";
+          inp.placeholder = k;
+          inp.oninput = () => { if (inp.value) state.devArgs[k] = inp.value; else delete state.devArgs[k]; devUpdateReq(); };
+        }
+        div.appendChild(inp);
+        if (spec.description) div.innerHTML += `<div class="hint">${esc(spec.description)}</div>`;
+        // Re-bind event after innerHTML +=
+        const realInp = div.querySelector("input, select");
+        if (realInp.tagName === "SELECT") {
+          realInp.onchange = () => { if (realInp.value) state.devArgs[k] = realInp.value; else delete state.devArgs[k]; devUpdateReq(); };
+        } else {
+          realInp.oninput = () => { if (realInp.value) state.devArgs[k] = realInp.value; else delete state.devArgs[k]; devUpdateReq(); };
+        }
+        form.appendChild(div);
+      }
+      devUpdateReq();
+    }
+
+    function devClearArgs() {
+      devSelectTool(state.devTool.name);
+    }
+
+    function devUpdateReq() {
+      document.getElementById("devReqPre").textContent = JSON.stringify({
+        caller_id: state.callerId,
+        role: state.role,
+        args: state.devArgs,
+      }, null, 2);
+    }
+
+    async function devRunTool() {
+      const start = performance.now();
+      const res = await callTool(state.devTool.name, state.devArgs);
+      const ms = Math.round(performance.now() - start);
+      document.getElementById("devRespMeta").innerHTML = `<span class="badge ${res.ok ? "ok" : "err"}">HTTP ${res.status}</span> · ${ms} ms`;
+      document.getElementById("devRespPre").textContent = JSON.stringify({ ok: res.ok, ...(res.ok ? { data: res.data } : { error: res.error }) }, null, 2);
+    }
+
+    async function resetDataset() {
+      const res = await fetch("/reset", { method: "POST" });
+      if (res.ok) {
+        showToast("Dataset reset!");
+        await loadCallerStudents();
+      }
+    }
+
+    function formatIst(iso) {
+      return iso ? iso.replace("T", " ").replace("+05:30", " IST") : "";
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    (async () => {
+      await loadDevTools();
+      await loadCallerStudents();
+    })();
+  </script>
+</body>
+</html>
